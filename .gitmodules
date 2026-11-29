@@ -1,0 +1,3 @@
+[submodule "Assets/GameKit"]
+	path = Assets/GameKit
+	url = https://github.com/huzafazahoor/GameKit.git

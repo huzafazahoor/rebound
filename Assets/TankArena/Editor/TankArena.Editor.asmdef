@@ -1,0 +1,19 @@
+{
+    "name": "TankArena.Editor",
+    "rootNamespace": "TankArena.EditorTools",
+    "references": [
+        "TankArena.Sim",
+        "TankArena.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

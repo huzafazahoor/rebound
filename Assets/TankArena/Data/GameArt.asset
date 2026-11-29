@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93e930bdc41e58b4597a9cfddfd98367, type: 3}
+  m_Name: GameArt
+  m_EditorClassIdentifier: 
+  Floor:
+  - {fileID: 21300000, guid: ec6dea2029681094ab4313cf63b32595, type: 3}
+  - {fileID: 21300000, guid: d7284a4604507fa438d252b5eee3371e, type: 3}
+  Wall: {fileID: 21300000, guid: 46e6f3c88c1f91f44aa9079b68a76e8f, type: 3}
+  Crate: {fileID: 21300000, guid: 83de875afd364754583be28ed8aa5c1c, type: 3}
+  Teams:
+  - Name: Blue
+    Color: {r: 0.35, g: 0.66, b: 1, a: 1}
+    Body: {fileID: 21300000, guid: d1fae156fdd42bf46822e21e31052fe0, type: 3}
+    Barrel: {fileID: 21300000, guid: 742edaefcbfea35468c26db0489b7856, type: 3}
+    Bullet: {fileID: 21300000, guid: 3976497017c224b43ab12ccefe7587d1, type: 3}
+  - Name: Red
+    Color: {r: 1, g: 0.42, b: 0.35, a: 1}
+    Body: {fileID: 21300000, guid: c9b0ebe30c75b044fb9da56a9e4da5a1, type: 3}
+    Barrel: {fileID: 21300000, guid: ca401b97f93ceb949b967747925e9ae3, type: 3}
+    Bullet: {fileID: 21300000, guid: c7a28e8b6af89c74dae809518d4c61d8, type: 3}
+  WreckBody: {fileID: 21300000, guid: df841c113bf88014faea2055f5cd8dfa, type: 3}
+  Explosion:
+  - {fileID: 21300000, guid: 28e732bd4e76c1a4aa9e85cefff863b9, type: 3}
+  - {fileID: 21300000, guid: 95d45d65a0d1afb4e9f30e7323138070, type: 3}
+  - {fileID: 21300000, guid: f584e2fe89331414aa2ba6f8bcb5268f, type: 3}
+  - {fileID: 21300000, guid: a9d21cf450c48a6468e85a3c2e68c8e5, type: 3}
+  - {fileID: 21300000, guid: 42cb48c7c52f51d4ab3f66af8e276b3b, type: 3}
+  Smoke:
+  - {fileID: 21300000, guid: 925ff851ad11fc74098dd0ad0bb8337e, type: 3}
+  - {fileID: 21300000, guid: b83e3690f6d19a946af26028764f59ae, type: 3}
+  - {fileID: 21300000, guid: f3b8923312fa7b8488df533cec59ee9a, type: 3}
+  - {fileID: 21300000, guid: 6331c704f29c98940ab267bc8723c4b8, type: 3}
+  - {fileID: 21300000, guid: 0b6cde10376e83e4387647ed1c51e04a, type: 3}
+  MuzzleFlash: {fileID: 21300000, guid: 7647f299184c44d40a443e4726db02c9, type: 3}
+  Tracks: {fileID: 21300000, guid: c607a36cad93e7f4dba13516b1a571bb, type: 3}
+  FlashMaterial: {fileID: 2100000, guid: af7984d1d5e754545aacb3b505a68023, type: 2}
+  LineMaterial: {fileID: 2100000, guid: 9a00aeea4ceae5c498f02bed078cf2ea, type: 2}
