@@ -3,7 +3,11 @@
     "rootNamespace": "TankArena.EditorTools",
     "references": [
         "TankArena.Sim",
-        "TankArena.Game"
+        "TankArena.Game",
+        "GameKit",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

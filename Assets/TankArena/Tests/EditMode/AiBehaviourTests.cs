@@ -236,6 +236,35 @@ namespace TankArena.Sim.Tests
         }
 
         [Test]
+        public void TacticalAi_RandomTeamsStillFightCleanly()
+        {
+            // The game rolls fresh sliders for both teams every match and keeps one line-up for the
+            // match, so check that combination, not just the default AI.
+            var skills = new Dictionary<ulong, AiSkill[]>();
+            var lineups = new Dictionary<ulong, Lineup>();
+            var boards = new Dictionary<(ulong, int), TeamBoard>();
+            Report r = Watch((world, t, seed) =>
+                {
+                    if (!skills.TryGetValue(seed, out AiSkill[] s))
+                    {
+                        var rng = new Rng(Rng.Derive(seed, 78));
+                        skills[seed] = s = new[] { AiSkill.Roll(rng), AiSkill.Roll(rng) };
+                        lineups[seed] = new Lineup(Rng.Derive(seed, 77));
+                    }
+                    if (!boards.TryGetValue((seed, t.Team), out TeamBoard b)) boards[(seed, t.Team)] = b = new TeamBoard();
+                    return new TacticalAi(s[t.Team], lineups[seed].Get(t.Team, t.Slot), Rng.Derive(seed, 1000UL + (ulong)t.Id), b);
+                },
+                b => ((TacticalAi)b).Intent, 30, null, b => ((TacticalAi)b).Shot.ToString());
+            TestContext.WriteLine(r.ToString());
+
+            Assert.That(r.RapidFlipsPerTankMinute, Is.LessThan(5f), r.ToString());
+            Assert.That(r.StuckShare, Is.LessThan(0.01f), r.ToString());
+            Assert.That(r.DitherShare, Is.LessThan(0.045f), r.ToString());
+            Assert.That(r.Eliminations, Is.GreaterThanOrEqualTo(r.Rounds * 7 / 10), r.ToString());
+            Assert.That(r.FriendlyHits, Is.LessThanOrEqualTo(Math.Max(3, r.EnemyHits / 8)), r.ToString());
+        }
+
+        [Test]
         public void TacticalAi_HoldsUpIn4v4()
         {
             Report r = WatchTactical(15, new MatchRules { TanksPerTeam = 4 });

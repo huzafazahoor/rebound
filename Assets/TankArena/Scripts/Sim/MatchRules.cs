@@ -34,5 +34,23 @@ namespace TankArena.Sim
         public int RoundsToWin = 3;
 
         public MatchRules Clone() => (MatchRules)MemberwiseClone();
+
+        /// <summary>
+        /// Copies the settings that only take effect when a round is built (arena, team size, HP,
+        /// round length), so the tuning panel can stage them without disturbing the round in play.
+        /// </summary>
+        public void ApplyRoundSettings(MatchRules from)
+        {
+            MaxHp = from.MaxHp;
+            TanksPerTeam = from.TanksPerTeam;
+            CrateDensity = from.CrateDensity;
+            WallDensity = from.WallDensity;
+            RoundTime = from.RoundTime;
+        }
+
+        /// <summary>True if <paramref name="other"/> would change anything <see cref="ApplyRoundSettings"/> copies.</summary>
+        public bool RoundSettingsDiffer(MatchRules other) =>
+            MaxHp != other.MaxHp || TanksPerTeam != other.TanksPerTeam || RoundTime != other.RoundTime ||
+            CrateDensity != other.CrateDensity || WallDensity != other.WallDensity;
     }
 }

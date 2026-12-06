@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 714f6fdae1ee5c04e826b8cfdf531c42, type: 3}
+  m_Name: UiKit
+  m_EditorClassIdentifier: 
+  Display: {fileID: 11400000, guid: 8ecd17aeceaba4c10b42ac497ccbfcff, type: 2}
+  DisplaySmall: {fileID: 11400000, guid: 1bdbbd43a253d47f99f853e49dce8edc, type: 2}
+  Body: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  ButtonBlue: {fileID: 21300000, guid: 6bbcba4e267be464998897741b81d508, type: 3}
+  ButtonYellow: {fileID: 21300000, guid: 804461bef59b141dba258fc997c8ca15, type: 3}
+  ButtonRed: {fileID: 21300000, guid: 681db73f19fb24efe843aad713eccb43, type: 3}
+  ButtonGreen: {fileID: 21300000, guid: cb37917483ee24fea8fab306393441e5, type: 3}
+  ButtonGray: {fileID: 21300000, guid: 23d2f9d15f15a43c5bf2c57de1a27879, type: 3}
+  ButtonPurple: {fileID: 21300000, guid: 86ad28a37b0134b33b88df67b42b7fe0, type: 3}
+  ButtonCircle: {fileID: 21300000, guid: 742f52afe0a104f478d877db51a3321a, type: 3}
+  ButtonSquare: {fileID: 21300000, guid: fb4ddd419e9fb4bcd8d3c4ded642e4f4, type: 3}
+  Panel: {fileID: 21300000, guid: 0357d37ff2ce1443485aa680e89d82f0, type: 3}
+  Popup: {fileID: 21300000, guid: eb3db5b0868bc4f348e3d3a1dfbf32a8, type: 3}
+  Pill: {fileID: 21300000, guid: 5458175504c3442729c2d39a4201eb30, type: 3}
+  TimerBg: {fileID: 21300000, guid: 40e516e86fce54a15af160021faa0796, type: 3}
+  Tab: {fileID: 21300000, guid: 1c72bf871f2614c4a8e129267b425912, type: 3}
+  TabFocus: {fileID: 21300000, guid: 9f6ca5b28b1e34e2d8d7e51015e1a6f9, type: 3}
+  RibbonBlue: {fileID: 21300000, guid: 5931a765ea31941c692754e88d36121f, type: 3}
+  RibbonOrange: {fileID: 21300000, guid: 2323358c16953446e9b2cb27fde07104, type: 3}
+  RibbonYellow: {fileID: 21300000, guid: 03a52e934f88f4a699b498a51573c186, type: 3}
+  ActionBlue: {fileID: 21300000, guid: 997ac216ed59c4b10a97280c63cf5f9c, type: 3}
+  ActionOrange: {fileID: 21300000, guid: 9107d96184f17498b9e0058c1b9fc98a, type: 3}
+  ActionPurple: {fileID: 21300000, guid: ceb893d4756474cbcbe1e61ace91823b, type: 3}
+  ActionRed: {fileID: 21300000, guid: 59c5f6931e58c40b08a835658550c242, type: 3}
+  VsText: {fileID: 21300000, guid: a06afe6b87eba418fbf8386ee85e1722, type: 3}
+  Glow: {fileID: 21300000, guid: 73d8983007ddd4830baf7ecba1debd74, type: 3}
+  TitleLine: {fileID: 21300000, guid: 228b09b7fa1c5455eab8432a85fac4ee, type: 3}
+  SliderBg: {fileID: 21300000, guid: 46f04e55ae2a54be58c4b41c6b6fde49, type: 3}
+  SliderFill: {fileID: 21300000, guid: 87f6f1c64458d42a49fca52fa7862c4c, type: 3}
+  SliderHandle: {fileID: 21300000, guid: 6124341aca5a24f1c8ffa878bf205e93, type: 3}
+  SwitchOnFrame: {fileID: 21300000, guid: 0363d21a84dc6491e831bae874edc6ad, type: 3}
+  SwitchOnHandle: {fileID: 21300000, guid: c426b035919094016adb99e1349aa315, type: 3}
+  SwitchOffFrame: {fileID: 21300000, guid: a1e436d26683241d787e58854a040e63, type: 3}
+  SwitchOffHandle: {fileID: 21300000, guid: d1b1739b99fa046a78d969b1957e55bb, type: 3}
+  BarBg: {fileID: 21300000, guid: 59dd37a122745414ba1162e2ab7e8edf, type: 3}
+  BarFill: {fileID: 21300000, guid: 1ea1fbf00fca54d75925d214920aed0c, type: 3}
+  IconPlay: {fileID: 21300000, guid: 9e8e2254e0d704081931984187b98db6, type: 3}
+  IconPause: {fileID: 21300000, guid: 5a350ac1f8e0a416499529612b3f7dab, type: 3}
+  IconTuning: {fileID: 21300000, guid: cbcd549b18d364fb9898e74782b5a902, type: 3}
+  IconEye: {fileID: 21300000, guid: a9a180b64ef554842a56c74f44dd9c43, type: 3}
+  IconNew: {fileID: 21300000, guid: a8752cfacfe744f3f86939c5b9573a3d, type: 3}
+  IconClose: {fileID: 21300000, guid: 70f78e062098c4496b852abefff63acf, type: 3}
+  IconCrown: {fileID: 21300000, guid: 3c7dc21b9cfc64a28a0db252abd7f3ad, type: 3}
+  IconBattle: {fileID: 21300000, guid: 455d317bd36c5444483f77940660f34b, type: 3}
+  IconDice: {fileID: 21300000, guid: 26be0b8b465c240afac8b28136ff1650, type: 3}
+  IconSkull: {fileID: 21300000, guid: cb318f937c2c9490892a75ae3557e5c7, type: 3}
+  Art: {fileID: 11400000, guid: 049126cbfa44125468889a0dea003de6, type: 2}

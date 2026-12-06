@@ -36,6 +36,9 @@ namespace TankArena.Sim
             "Onyx", "Pike", "Quill", "Rex", "Sable", "Tusk", "Vex", "Wren", "Yeti", "Zed", "Brick", "Echo",
         };
 
+        /// <summary>Every callsign the game hands out (the line-up picks them without repeats).</summary>
+        public static System.Collections.Generic.IReadOnlyList<string> AllCallsigns => Callsigns;
+
         public static Personality Roll(Rng rng)
         {
             var kind = (PersonalityKind)rng.Range(0, 3);

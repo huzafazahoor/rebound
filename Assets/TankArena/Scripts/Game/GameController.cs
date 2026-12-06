@@ -25,8 +25,20 @@ namespace TankArena.Game
         public const float MatchOverTime = 3.5f;
         private const int MaxStepsPerFrame = 12;
 
+        /// <summary>The rules the simulation reads every tick; live settings are edited here directly.</summary>
         public readonly MatchRules Rules = new MatchRules();
+        /// <summary>Settings that rebuild the arena (team size, HP, crates...), staged until the next round.</summary>
+        public readonly MatchRules NextRound = new MatchRules();
+        /// <summary>Each team's AI sliders. The AIs hold these objects, so edits apply instantly.</summary>
         public readonly AiSkill[] TeamSkill = { new AiSkill(), new AiSkill() };
+        /// <summary>When on, every new match rolls fresh AI sliders for both teams.</summary>
+        public bool RandomAiEachMatch { get; set; } = true;
+
+        /// <summary>Callsigns and personalities for every slot, fixed for the whole match.</summary>
+        public Lineup Lineup { get; private set; }
+        public MatchStats Stats { get; } = new MatchStats();
+        /// <summary>True once the player has driven a tank this match (results then wait for them).</summary>
+        public bool PlayerPlayedThisMatch { get; private set; }
 
         public Match Match { get; private set; }
         public World World => Match?.World;
@@ -52,9 +64,24 @@ namespace TankArena.Game
         public TacticalAi[] Ais { get; private set; } = Array.Empty<TacticalAi>();
 
         public event Action RoundStarted;
+        /// <summary>A new match has its line-up and AI; round 1 is built and waiting in its intro.</summary>
+        public event Action MatchStarted;
+        /// <summary>A team has won the match. With <see cref="HoldMatchOver"/> set, the game waits for the UI.</summary>
+        public event Action MatchFinished;
+        /// <summary>Every simulation event, as it happens (kill streak banners listen to this).</summary>
+        public event Action<SimEvent> SimEventRaised;
 
-        /// <summary>Set by the HUD: true while the pointer is over one of its buttons.</summary>
+        /// <summary>Set by the UI: true while the pointer is over a button or panel.</summary>
         public Func<bool> PointerOverHud = () => false;
+        /// <summary>Set by the UI: true while a panel is open that Esc should close first.</summary>
+        public Func<bool> UiOwnsEscape = () => false;
+        /// <summary>Set by the UI: true while a full-screen screen (VS, results) takes all input.</summary>
+        public Func<bool> UiModal = () => false;
+
+        /// <summary>Keeps the round intro from running (the VS screen is showing).</summary>
+        public bool HoldIntro { get; set; }
+        /// <summary>When set, a finished match waits for <see cref="NewMatch"/> or <see cref="Rematch"/>.</summary>
+        public bool HoldMatchOver { get; set; }
 
         private readonly List<TankView> _tankViews = new List<TankView>();
         private readonly Stopwatch _aiWatch = new Stopwatch();
@@ -90,8 +117,27 @@ namespace TankArena.Game
             _tankRoot = new GameObject("Tanks").transform;
             _tankRoot.SetParent(transform, false);
 
-            Match = new Match(Rules, InitialSeed());
+            ulong seed = InitialSeed();
+            Match = new Match(Rules, seed);
+            SetUpTeams(seed, newTeams: true);
             StartRound();
+        }
+
+        /// <summary>
+        /// Picks the line-up (and, if random AI is on, both teams' sliders) for a match. Everything
+        /// comes from the match seed, so ?seed= replays the same teams on the same maps.
+        /// </summary>
+        private void SetUpTeams(ulong seed, bool newTeams)
+        {
+            if (newTeams || Lineup == null) Lineup = new Lineup(Rng.Derive(seed, 77));
+            if (newTeams && RandomAiEachMatch)
+            {
+                var rng = new Rng(Rng.Derive(seed, 78));
+                TeamSkill[0].CopyFrom(AiSkill.Roll(rng));
+                TeamSkill[1].CopyFrom(AiSkill.Roll(rng));
+            }
+            Stats.Reset();
+            PlayerPlayedThisMatch = PlayerDriving;
         }
 
         /// <summary>?seed=123 in the page URL replays a match; otherwise every visit is new.</summary>
@@ -112,15 +158,40 @@ namespace TankArena.Game
 
         // ------------------------------------------------------------------ round flow
 
-        public void StartRound() => BuildRound(Match.StartNextRound());
-
-        /// <summary>Restarts the current round on the same map.</summary>
-        public void ReplayRound() => BuildRound(Match.ReplayRound());
-
-        public void NewMatch(ulong? seed = null)
+        public void StartRound()
         {
-            Match.Restart(seed ?? (ulong)UnityEngine.Random.Range(1, 1_000_000));
+            Rules.ApplyRoundSettings(NextRound);
+            BuildRound(Match.StartNextRound());
+        }
+
+        /// <summary>Restarts the current round on the same map seed, with any staged settings.</summary>
+        public void ReplayRound()
+        {
+            Rules.ApplyRoundSettings(NextRound);
+            BuildRound(Match.ReplayRound());
+        }
+
+        /// <summary>A new match with new teams (new AI sliders too, if random AI is on).</summary>
+        public void NewMatch(ulong? seed = null) => BeginMatch(seed ?? NewSeed(), newTeams: true);
+
+        /// <summary>A new match on new maps with the same squads and AI sliders.</summary>
+        public void Rematch() => BeginMatch(NewSeed(), newTeams: false);
+
+        private static ulong NewSeed() => (ulong)UnityEngine.Random.Range(1, 1_000_000);
+
+        private void BeginMatch(ulong seed, bool newTeams)
+        {
+            Match.Restart(seed);
+            SetUpTeams(seed, newTeams);
             StartRound();
+            MatchStarted?.Invoke();
+        }
+
+        /// <summary>Rolls new AI sliders for one team (the tuning panel's Randomise button).</summary>
+        public void RandomiseTeam(int team)
+        {
+            var rng = new Rng((ulong)UnityEngine.Random.Range(1, int.MaxValue));
+            TeamSkill[team].CopyFrom(AiSkill.Roll(rng));
         }
 
         private void BuildRound(World world)
@@ -140,9 +211,12 @@ namespace TankArena.Game
                 view.transform.SetParent(_tankRoot, false);
                 view.Init(Art, t);
                 _tankViews.Add(view);
-                Ais[t.Id] = TacticalAi.ForTank(t, Match.RoundSeed, TeamSkill[t.Team], _boards[t.Team]);
+                // The personality belongs to the slot for the whole match; the AI's own dice change per round.
+                Ais[t.Id] = new TacticalAi(TeamSkill[t.Team], Lineup.Get(t.Team, t.Slot),
+                    Rng.Derive(Match.RoundSeed, 1000UL + (ulong)t.Id), _boards[t.Team]);
                 _brains[t.Id] = Ais[t.Id];
             }
+            Stats.BeginRound(world);
 
             if (PlayerDriving)
             {
@@ -178,6 +252,7 @@ namespace TankArena.Game
             Release();
             if (tank == null || !tank.Alive) return;
             Driven = (tank.Team, tank.Slot);
+            PlayerPlayedThisMatch = true;
             _brains[tank.Id] = _player;
             _player.SuppressFire = true;   // the click that picked the tank is not a shot
             DriveStartedAt = Time.unscaledTime;
@@ -206,10 +281,11 @@ namespace TankArena.Game
             Gamepad pad = Gamepad.current;
 
             if (_player.SuppressFire && (mouse == null || !mouse.leftButton.isPressed)) _player.SuppressFire = false;
+            if (UiModal()) return;
 
             if (kb != null)
             {
-                if (kb.escapeKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) Release();
+                if ((kb.escapeKey.wasPressedThisFrame && !UiOwnsEscape()) || kb.backspaceKey.wasPressedThisFrame) Release();
                 if (kb.enterKey.wasPressedThisFrame && !PlayerDriving) DriveFirstBlue();
                 for (int i = 0; i < 8; i++)
                 {
@@ -279,12 +355,12 @@ namespace TankArena.Game
             HandleInput();
 
             float dt = Paused ? 0f : Time.deltaTime;
-            PhaseTime += dt;
+            if (!(Phase == Phase.Intro && HoldIntro)) PhaseTime += dt;
 
             switch (Phase)
             {
                 case Phase.Intro:
-                    if (PhaseTime >= IntroTime) SetPhase(Phase.Playing);
+                    if (!HoldIntro && PhaseTime >= IntroTime) SetPhase(Phase.Playing);
                     break;
 
                 case Phase.Playing:
@@ -293,6 +369,7 @@ namespace TankArena.Game
                     {
                         Match.RecordRound();
                         SetPhase(Match.IsOver ? Phase.MatchOver : Phase.RoundOver);
+                        if (Match.IsOver) MatchFinished?.Invoke();
                     }
                     break;
 
@@ -301,7 +378,7 @@ namespace TankArena.Game
                     break;
 
                 case Phase.MatchOver:
-                    if (PhaseTime * Mathf.Max(1f, Speed) >= MatchOverTime) NewMatch();
+                    if (!HoldMatchOver && PhaseTime * Mathf.Max(1f, Speed) >= MatchOverTime) NewMatch();
                     break;
             }
 
@@ -330,7 +407,9 @@ namespace TankArena.Game
                 foreach (SimEvent e in World.Events)
                 {
                     _effects.Handle(World, e);
+                    Stats.Observe(e);
                     if (e.Type == SimEventType.CrateBroken) _arena.BreakCrate(e.CellX, e.CellY);
+                    SimEventRaised?.Invoke(e);
                 }
 
                 _accumulator -= World.Dt;
@@ -352,28 +431,39 @@ namespace TankArena.Game
             Camera.transform.position = _cameraBase + (Vector3)shake;
         }
 
-        /// <summary>Screen pixels the HUD uses at the top and bottom (set by the HUD every frame).</summary>
+        /// <summary>Screen pixels the UI covers on each side (set by the HUD every frame; panels add to the sides).</summary>
         public float HudTopPixels { get; set; } = 70f;
         public float HudBottomPixels { get; set; } = 80f;
+        public float HudLeftPixels { get; set; }
+        public float HudRightPixels { get; set; }
 
-        /// <summary>Frames the whole arena in the band of screen between the HUD's top and bottom strips.</summary>
+        private Vector4 _insets = new Vector4(-1f, 0, 0, 0);   // left, right, top, bottom, eased
+
+        /// <summary>
+        /// Frames the whole arena in the part of the screen the UI leaves free. When a side panel opens
+        /// the arena glides over rather than jumping.
+        /// </summary>
         private void FitCamera()
         {
             if (Camera == null || World == null) return;
+            var target = new Vector4(HudLeftPixels, HudRightPixels, HudTopPixels, HudBottomPixels);
+            _insets = _insets.x < 0f ? target : Vector4.Lerp(_insets, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 10f));
+
             float w = World.Map.Width, h = World.Map.Height;
             const float margin = 0.3f;
-            float screenH = Mathf.Max(1f, Screen.height);
-            float aspect = Mathf.Max(0.3f, Camera.aspect);
-            float band = Mathf.Max(screenH * 0.4f, screenH - HudTopPixels - HudBottomPixels);
+            float screenW = Mathf.Max(1f, Screen.width), screenH = Mathf.Max(1f, Screen.height);
+            float bandW = Mathf.Max(screenW * 0.4f, screenW - _insets.x - _insets.y);
+            float bandH = Mathf.Max(screenH * 0.4f, screenH - _insets.z - _insets.w);
 
-            // World height the camera must show so the arena fills the band (or the full width, if that's tighter).
-            float viewH = Mathf.Max((h + 0.2f) * screenH / band, (w + margin * 2f) / aspect);
+            // World units per pixel so the arena fits the free band in both directions.
+            float unitsPerPixel = Mathf.Max((h + 0.2f) / bandH, (w + margin * 2f) / bandW);
             Camera.orthographic = true;
-            Camera.orthographicSize = viewH * 0.5f;
+            Camera.orthographicSize = unitsPerPixel * screenH * 0.5f;
 
-            // The band's centre sits (top - bottom) / 2 pixels below the screen centre; shift the camera to match.
-            float unitsPerPixel = viewH / screenH;
-            _cameraBase = new Vector3(w * 0.5f, h * 0.5f + (HudTopPixels - HudBottomPixels) * 0.5f * unitsPerPixel, -10f);
+            // Put the arena's centre on the band's centre.
+            _cameraBase = new Vector3(
+                w * 0.5f - (_insets.x - _insets.y) * 0.5f * unitsPerPixel,
+                h * 0.5f + (_insets.z - _insets.w) * 0.5f * unitsPerPixel, -10f);
         }
     }
 }

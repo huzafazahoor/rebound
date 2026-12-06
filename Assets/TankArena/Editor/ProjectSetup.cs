@@ -24,7 +24,8 @@ namespace TankArena.EditorTools
         public static void Rebuild()
         {
             GameArt art = BuildArt();
-            BuildScene(art);
+            var kit = UiSetup.BuildKit(art);
+            BuildScene(art, kit);
             Debug.Log("ProjectSetup: scene and assets rebuilt.");
         }
 
@@ -98,7 +99,7 @@ namespace TankArena.EditorTools
             return art;
         }
 
-        private static void BuildScene(GameArt art)
+        private static void BuildScene(GameArt art, TankArena.Game.Ui.UiKit kit)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -116,10 +117,9 @@ namespace TankArena.EditorTools
             var game = root.AddComponent<GameController>();
             game.Art = art;
             game.Camera = cam;
-            var hud = root.AddComponent<Hud>();
-            hud.Game = game;
             var dev = root.AddComponent<DevView>();
             dev.Game = game;
+            UiSetup.AddToScene(root, game, kit);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
