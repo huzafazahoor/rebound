@@ -58,4 +58,6 @@ MonoBehaviour:
   IconBattle: {fileID: 21300000, guid: 455d317bd36c5444483f77940660f34b, type: 3}
   IconDice: {fileID: 21300000, guid: 26be0b8b465c240afac8b28136ff1650, type: 3}
   IconSkull: {fileID: 21300000, guid: cb318f937c2c9490892a75ae3557e5c7, type: 3}
+  IconSound: {fileID: 21300000, guid: 901d64fc6ad9d44799c2ad0fd4f182d2, type: 3}
+  IconSoundOff: {fileID: 21300000, guid: 78757b0623f3b4309b7cc69c4769ae37, type: 3}
   Art: {fileID: 11400000, guid: 049126cbfa44125468889a0dea003de6, type: 2}

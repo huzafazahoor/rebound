@@ -9,7 +9,11 @@ namespace TankArena.Game.Ui
         private float _target = 1f;
         private float _scale = 1f;
 
-        public void OnPointerDown(PointerEventData e) => _target = 0.93f;
+        public void OnPointerDown(PointerEventData e)
+        {
+            _target = 0.93f;
+            GameSfx.UiClick();
+        }
         public void OnPointerUp(PointerEventData e) => _target = 1f;
         public void OnPointerExit(PointerEventData e) => _target = 1f;
 

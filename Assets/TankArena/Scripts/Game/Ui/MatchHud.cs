@@ -46,6 +46,7 @@ namespace TankArena.Game.Ui
         private Image _modeBg;
         private TextMeshProUGUI _modeText;
         private RoundButton _speed, _pause, _dev, _tuning, _new;
+        private Image _soundIcon;
 
         // Middle
         private Banner _banner, _streak;
@@ -102,6 +103,12 @@ namespace TankArena.Game.Ui
 
             _info = MakeText(transform, Kit.DisplaySmall, "", 32, UiKit.Grey, TextAlignmentOptions.Center, "RoundInfo");
             _info.rectTransform.At(new Vector2(0.5f, 1f), new Vector2(0, -126), new Vector2(1000, 46));
+
+            // Sound toggle, just right of the score clock (M on the keyboard).
+            Button sound = MakeIconButton(transform, Kit.ButtonCircle, Kit.IconSound, GameSfx.ToggleMute, new Vector2(96, 106), 0.5f, "SoundButton");
+            ((RectTransform)sound.transform).At(new Vector2(0.5f, 1f), new Vector2(370, -14), new Vector2(96, 106));
+            _soundIcon = sound.transform.Find("Icon").GetComponent<Image>();
+            _soundIcon.preserveAspect = true;
 
             _teams[0] = new TeamPanel(this, 0);
             _teams[1] = new TeamPanel(this, 1);
@@ -274,6 +281,8 @@ namespace TankArena.Game.Ui
             _pause.SetActive(Game.Paused);
             _dev.SetActive(Game.DevView);
             _tuning.SetActive(_ctx.Ui.TuningOpen);
+            Sprite soundIcon = GameSfx.Muted ? Kit.IconSoundOff : Kit.IconSound;
+            if (_soundIcon.sprite != soundIcon) _soundIcon.sprite = soundIcon;
 
             // Toast for the first few seconds of driving.
             float age = Time.unscaledTime - Game.DriveStartedAt;

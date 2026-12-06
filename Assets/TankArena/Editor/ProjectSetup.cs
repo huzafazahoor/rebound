@@ -19,6 +19,7 @@ namespace TankArena.EditorTools
         public const string ScenePath = "Assets/TankArena/Scenes/Arena.unity";
         private const string DataDir = "Assets/TankArena/Data";
         private const string KenneyDir = "Assets/TankArena/Art/Kenney";
+        private const string AudioDir = "Assets/TankArena/Audio";
 
         [MenuItem("Tank Arena/Rebuild Scene and Assets")]
         public static void Rebuild()
@@ -119,6 +120,7 @@ namespace TankArena.EditorTools
             game.Camera = cam;
             var dev = root.AddComponent<DevView>();
             dev.Game = game;
+            AddSounds(root, game);
             UiSetup.AddToScene(root, game, kit);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -126,6 +128,40 @@ namespace TankArena.EditorTools
 
             // 2D project defaults: no lighting work, sprites sorted by order only.
             GraphicsSettings.transparencySortMode = TransparencySortMode.Orthographic;
+        }
+
+        /// <summary>Adds the sound player with every clip from Tools/make_sounds.py.</summary>
+        private static void AddSounds(GameObject root, GameController game)
+        {
+            var sfx = root.AddComponent<GameSfx>();
+            sfx.Game = game;
+            sfx.Fire = Clip("fire");
+            sfx.Bounce = Clip("bounce");
+            sfx.Hit = Clip("hit");
+            sfx.Explode = Clip("explode");
+            sfx.Crate = Clip("crate");
+            sfx.Clash = Clip("clash");
+            sfx.Fizzle = Clip("fizzle");
+            sfx.Go = Clip("go");
+            sfx.Round = Clip("round");
+            sfx.Match = Clip("match");
+            sfx.Take = Clip("take");
+            sfx.Click = Clip("click");
+        }
+
+        private static AudioClip Clip(string name)
+        {
+            string path = $"{AudioDir}/{name}.wav";
+            var importer = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (importer == null) throw new FileNotFoundException($"Sound not found: {path} (run Tools/make_sounds.py)");
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            settings.loadType = AudioClipLoadType.DecompressOnLoad;
+            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.quality = 0.6f;
+            importer.defaultSampleSettings = settings;
+            importer.forceToMono = true;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
         }
     }
 }

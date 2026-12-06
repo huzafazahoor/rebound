@@ -84,6 +84,8 @@ namespace TankArena.EditorTools
             kit.IconNew = Sprite("Pictoicon_Refresh", Picto128);
             kit.IconDice = Sprite("Pictoicon_Dice", Picto128);
             kit.IconSkull = Sprite("Pictoicon_Skull", Picto128);
+            kit.IconSound = Sprite("Icon_PictoIcon_Sound_on");
+            kit.IconSoundOff = Sprite("Icon_PictoIcon_Sound_off");
 
             kit.Art = art;
             EditorUtility.SetDirty(kit);

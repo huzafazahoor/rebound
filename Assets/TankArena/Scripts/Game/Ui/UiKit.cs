@@ -65,6 +65,8 @@ namespace TankArena.Game.Ui
         public Sprite IconBattle;
         public Sprite IconDice;
         public Sprite IconSkull;
+        public Sprite IconSound;
+        public Sprite IconSoundOff;
 
         [Header("Tanks")]
         public GameArt Art;
